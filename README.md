@@ -1,5 +1,7 @@
 # Mundus panorama reconstruction on Snapdragon X2
 
+**License** — [MIT](LICENSE) covers independent contributions only. [Third-party terms](THIRD_PARTY_NOTICES.md) apply to upstream components, modifications and model weights.
+
 Turn a 360° panorama into a Gaussian splat PLY file on ARM64 Linux using the CPU. This independent experiment runs the reconstruction stage of [Mundus Dev Fast](https://github.com/speridlabs/mundus-dev) on an ASUS Zenbook A16. It also creates a self-contained HTML preview.
 
 Start with a full spherical, equirectangular image whose width is twice its height. The original Mundus pipeline can use [Iris-360](https://github.com/speridlabs/iris-360) to generate that image from text or photos. This port skips generation and takes the panorama directly. It does not fill in surfaces hidden from the camera.
