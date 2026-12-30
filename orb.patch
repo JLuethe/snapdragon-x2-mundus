@@ -1,0 +1,20 @@
+diff --git i/orb/stages/depth/loader.py w/orb/stages/depth/loader.py
+index 92282a5..bc06c89 100644
+--- i/orb/stages/depth/loader.py
++++ w/orb/stages/depth/loader.py
+@@ -23,13 +23,13 @@ def load_moge3(device: torch.device, checkpoint: str = CHECKPOINT) -> MoGeModel:
+         def dtype(self) -> torch.dtype:
+             return next(self.neck.parameters()).dtype
+ 
+-    if device.type != "cuda": raise CudaRequiredError("MoGe-3")
+     state = torch.load(checkpoint_path(checkpoint), map_location="cpu", weights_only=True)
++    if device.type == "cpu": state["model_config"]["refiner"] = None
+     with torch.device("meta"), CpuLinspace():
+         model = MoGe3Model(**state["model_config"])
+     model.load_state_dict(state["model"], strict=False, assign=True)
+     model = model.to(device).eval()
+-    if torch.cuda.get_device_capability(device) >= NATIVE_BF16_CAPABILITY:
++    if device.type == "cuda" and torch.cuda.get_device_capability(device) >= NATIVE_BF16_CAPABILITY:
+         model.encoder.to(torch.bfloat16)
+         model.enable_mixed_precision(torch.bfloat16)
+     return model

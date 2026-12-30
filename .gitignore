@@ -1,0 +1,16 @@
+.venv/
+upstream/
+orb/
+iris/
+moge/
+*.pt
+*.tmp
+*.log
+__pycache__/
+demo/
+large/
+smoke/
+.ruff_cache/
+
+*.ply
+**/preview.html
