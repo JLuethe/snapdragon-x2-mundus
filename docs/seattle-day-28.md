@@ -39,6 +39,12 @@ If memory is limited, try the earlier courtyard settings of 12 views, 750,000 in
 
 See [third-party terms](../THIRD_PARTY_NOTICES.md) for model licenses and credits. MIT covers independent integration code. No additional reuse license is granted here for example outputs.
 
+## Overnight recovery on the A16
+
+The local supervisor for this experiment watches the queue separately. The normal 63°C pause resumes after cooldown at or below 55°C. If the 75°C guard terminates a worker, the supervisor waits at least ten minutes and checks that all sensors remain at or below 55°C for the final two minutes. It allows two thermal restarts across the run. Recognized process crashes have a separate limit of two retries.
+
+The supervisor preserves the morning cutoff. It reuses completed scenes and saved Iris checkpoints. Interrupted 3D stages may repeat. Manual stops, power loss, sensor errors, low disk space and reboots require review. These recovery rules are local to the overnight experiment. The standalone command above has no restart supervisor.
+
 ## Exact prompts
 
 Append the shared ending to each scene prompt with one intervening space. Seeds are listed above.
