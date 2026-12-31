@@ -12,7 +12,7 @@ See [X2 setup and commands](x2/README.md) for the hardware requirements, measure
 
 ## Quick start
 
-Install Git, curl, uv and a C++ compiler. Setup uses Python 3.12, fetches pinned upstream sources, applies two CPU patches and verifies a 1.48 GB depth checkpoint. Review the upstream terms below before downloading.
+Install Git, curl, uv and a C++ compiler. Setup uses Python 3.12, fetches pinned upstream sources, applies two CPU patches and verifies a 1.48 GB depth checkpoint. Microsoft licenses the [MoGe-3 depth weights](https://huggingface.co/microsoft/moge-3-vitl) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Review the [third-party terms](THIRD_PARTY_NOTICES.md) before downloading.
 
 ```bash
 git clone https://github.com/JLuethe/snapdragon-x2-mundus.git
@@ -53,4 +53,4 @@ The CPU path uses FP32, a batch size of one and zero sparse refinement steps to 
 
 The Orb patch enables CPU loading and disables the sparse refiner on CPU. It is distributed under the [Orb terms](licenses/Orb.md). The MoGe patch defers the sparse module import until refinement is enabled. See [Microsoft's notices](licenses/MoGe.txt).
 
-The setup script downloads [Mundus](licenses/Mundus.md), [Iris-360](https://github.com/speridlabs/iris-360/blob/a0d02bbb7db24f8a5fbde17e1109d93e66c2e85e/LICENSE.md) for its logging module, and [the MoGe-3 checkpoint and its terms](https://huggingface.co/speridlabs/mundus-dev/tree/main/moge-3-vitl). Model weights and upstream sample images are excluded. The README preview shows a locally generated scene.
+The setup script downloads [Mundus](licenses/Mundus.md), [Iris-360](https://github.com/speridlabs/iris-360/blob/a0d02bbb7db24f8a5fbde17e1109d93e66c2e85e/LICENSE.md) for its logging module, and [the MoGe-3 checkpoint from Sperid’s mirror](https://huggingface.co/speridlabs/mundus-dev/tree/main/moge-3-vitl). Model weights and upstream sample images are excluded. The README preview shows a locally generated scene.
