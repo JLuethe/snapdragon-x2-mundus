@@ -6,6 +6,12 @@ Generate a local Gaussian scene from a panorama or a prompt on ARM64 Linux. The 
 
 [Seattle, Day 28](docs/seattle-day-28.md) documents a seven-scene experiment with 42 reconstruction views and a target of two million initial splats per scene.
 
+[![Pike Place Market at blue hour, an AI-generated panorama](docs/pike-place.jpg)](docs/seattle-day-28.md#pike-place-market)
+
+**Pike Place Market** · [Full panorama](docs/pike-place.png) · [3D scene and measurements](docs/seattle-day-28.md#pike-place-market)
+
+## Tuscan courtyard
+
 ![AI-generated courtyard in the local Gaussian viewer](docs/courtyard.jpg)
 
 The hybrid pipeline produced **1,195,180 Gaussian splats** from a text prompt in **1 hour 40 minutes 40 seconds** on an ASUS Zenbook A16. This includes 94 minutes 38 seconds for the panorama. The viewer supports local camera motion and a planned second viewpoint. The Dev disocclusion shell adds backing behind edges. Learned reconstruction of unseen objects remains unavailable.

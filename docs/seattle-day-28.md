@@ -18,7 +18,13 @@ The overnight run starts with the market and builds the remaining locations in o
 
 ## Results
 
-The first panorama is in progress. The table above lists planned shots. Only completed, reviewed scenes will be linked here and on the [Hugging Face dataset card](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d#seattle-day-28). This fictional zombie outbreak is an AI-generated research example.
+### Pike Place Market
+
+[![AI-generated Pike Place Market with red neon reflected in wet cobblestones and scattered figures along the waterfront](pike-place.jpg)](pike-place.png)
+
+[Full 3200 × 1600 panorama](pike-place.png) · [3D PLY, settings and checksums](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d/tree/main/seattle/01-pike-place)
+
+The first scene took **1 h 53 min** on the A16, including cooling pauses. The highest sampled temperature was 74.8°C. Reconstruction used 42 views and three depth refinement passes. The result has **2,385,238 Gaussian splats** (2,000,000 initial and 385,238 backing) and four planned camera positions. The scene is fictional. The figures are static and the neon lettering is distorted.
 
 ## Reproduce the first scene
 
