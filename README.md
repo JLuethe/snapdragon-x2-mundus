@@ -8,7 +8,7 @@ Generate a local Gaussian scene from a panorama or a prompt on ARM64 Linux. The 
 
 [![Pike Place Market at blue hour, an AI-generated panorama](docs/pike-place.jpg)](docs/seattle-day-28.md#pike-place-market)
 
-**Pike Place Market** · [Full panorama](docs/pike-place.png) · [3D scene and measurements](docs/seattle-day-28.md#pike-place-market)
+**Pike Place Market** · [Walk through in 3D](https://jpluethe-snapdragon-x2-local-3d.static.hf.space/pike/index.html) · [Full panorama](docs/pike-place.png) · [3D scene and measurements](docs/seattle-day-28.md#pike-place-market)
 
 ## Tuscan courtyard
 
