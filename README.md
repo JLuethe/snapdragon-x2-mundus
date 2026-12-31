@@ -4,6 +4,8 @@
 
 Generate a local Gaussian scene from a panorama or a prompt on ARM64 Linux. The [hybrid X2 pipeline](x2/README.md) uses the companion Iris-360 project for prompt generation. The standalone CPU quick start below takes a 2:1 panorama directly.
 
+[Seattle, Day 28](docs/seattle-day-28.md) documents a seven-scene experiment with 42 reconstruction views and a target of two million initial splats per scene.
+
 ![AI-generated courtyard in the local Gaussian viewer](docs/courtyard.jpg)
 
 The hybrid pipeline produced **1,195,180 Gaussian splats** from a text prompt in **1 hour 40 minutes 40 seconds** on an ASUS Zenbook A16. This includes 94 minutes 38 seconds for the panorama. The viewer supports local camera motion and a planned second viewpoint. The Dev disocclusion shell adds backing behind edges. Learned reconstruction of unseen objects remains unavailable.
