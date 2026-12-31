@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "01-pike-place",
+    "seed": 28,
+    "title": "Pike Place Market",
+    "prompt": "Pike Place Market, Seattle, at rainy blue hour. Facing the iconic glowing red neon PUBLIC MARKET CENTER rooftop sign with its round clock above the covered arcade. Standing in the broad wet cobblestone street. Abandoned flower stalls, bright orange tulips, scattered apples and broken crates along the curb. A stalled delivery truck to one side, old brick storefronts with striped awnings opposite. Warm lights reflected in puddles. A glimpse of Elliott Bay between buildings, storm clouds and distant smoke. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  },
+  {
+    "slug": "02-fish-market",
+    "seed": 62,
+    "title": "Fish Market",
+    "prompt": "Inside the long covered fish market arcade at Seattle Pike Place Market, just before sunrise. A wide empty central aisle, old timber columns, rows of hanging amber bulbs, abandoned ice counters with silver salmon, colorful produce stalls, red enamel scales, old tiled floor. Cool shafts of dawn light through tall west windows overlooking Elliott Bay. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  },
+  {
+    "slug": "03-post-alley",
+    "seed": 103,
+    "title": "Post Alley",
+    "prompt": "Seattle Post Alley at midnight in the rain. Tall red brick walls covered in colorful patches of chewing gum, metal fire escapes, narrow stairways, a mustard yellow bicycle leaning on a wall, old iron streetlamps, puddles reflecting pink neon, a distant abandoned ambulance. A bend in the wide alley reveals the market above. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  },
+  {
+    "slug": "04-last-ferry",
+    "seed": 194,
+    "title": "Last Ferry Out",
+    "prompt": "Seattle waterfront ferry terminal in late afternoon. Standing on a wide pier beside a huge docked green and white car ferry with its ramp down. Abandoned cars queued along the far side, scattered suitcases, railings and orange life rings. The Seattle skyline behind us and the Great Wheel along the waterfront. Golden sunlight breaks through dark clouds over Elliott Bay. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  },
+  {
+    "slug": "05-underground",
+    "seed": 251,
+    "title": "Underground",
+    "prompt": "Below Pike Place Market, Seattle. An abandoned underground shopping arcade, broad wooden staircases, multiple intersecting hallways, vintage bookshops with dusty windows, a locked iron gate, discarded luggage. Deep green painted steel columns and warm emergency lights, daylight spilling through an open doorway. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  },
+  {
+    "slug": "06-rooftops",
+    "seed": 376,
+    "title": "Rooftops",
+    "prompt": "Wide rooftop garden at Pike Place Market at sunrise. Overgrown raised beds, wooden benches, abandoned radio equipment, the back of the neon sign. Views of the Seattle waterfront, Great Wheel, downtown high rises and the mountains across Elliott Bay. Soft golden sunlight and thin drifting smoke. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  },
+  {
+    "slug": "07-quarantine",
+    "seed": 515,
+    "title": "Quarantine",
+    "prompt": "Broad Seattle street at the far end of Pike Place Market under overcast daylight. A deserted quarantine checkpoint, overturned metal crowd barriers, white medical tents, an abandoned yellow city bus, wet pavement and red brick buildings. Immersive photorealistic 360 degree panorama, eye level, sharp documentary photograph. A deserted Seattle after a zombie outbreak. A few distinct shambling adult zombies in torn raincoats spaced far apart in the middle distance. Clear open ground around the camera, realistic human scale, strong depth, crisp architectural details all around."
+  }
+]

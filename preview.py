@@ -22,11 +22,14 @@ def preview(folder):
     colors[:, :3] = np.clip(127.5 + 71.93417 * rows[:, 6:9], 0, 255).round()
     colors[:, 3] = 255
     template = Path(__file__).with_name("viewer.html").read_text()
-    (folder / "preview.html").write_text(
+    staged = folder / "preview.part"
+    staged.write_text(
         template.replace("DATA_HERE", base64.b64encode(points).decode()).replace(
             "COUNT_HERE", f"{n:,}"
         )
     )
+
+    staged.replace(folder / "preview.html")
 
 
 if __name__ == "__main__":

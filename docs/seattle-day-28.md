@@ -26,6 +26,14 @@ The overnight run starts with the market and builds the remaining locations in o
 
 The first scene took **1 h 53 min** on the A16, including cooling pauses. The highest sampled temperature was 74.8°C. Reconstruction used 42 views and three depth refinement passes. The result has **2,385,238 Gaussian splats** (2,000,000 initial and 385,238 backing) and four planned camera positions. The scene is fictional. The figures are static and the neon lettering is distorted.
 
+### Fish Market
+
+[![AI-generated market arcade with wooden columns and orange lanterns](fish-market.jpg)](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d/resolve/main/seattle/02-fish-market/panorama.png)
+
+[Full panorama and settings](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d/tree/main/seattle/02-fish-market) · [Tour and current scene availability](seattle-results.md)
+
+The panorama completed after an extended DSP response timeout and a later thermal stop. The [Iris recovery PR](https://github.com/JLuethe/snapdragon-x2-iris-360/pull/1) adds a watchdog for the outstanding HTP call. [Publishing notes](../x2/seattle/README.md) describe the review process.
+
 ## Reproduce the first scene
 
 Follow the [X2 setup](../x2/README.md). From the repository root, run the following command with the full Pike Place prompt, including the shared ending. Each scene requires a separate output directory.

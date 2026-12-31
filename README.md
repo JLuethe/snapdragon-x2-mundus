@@ -4,6 +4,8 @@
 
 Generate a local Gaussian scene from a panorama or a prompt on ARM64 Linux. The [hybrid X2 pipeline](x2/README.md) uses the companion Iris-360 project for prompt generation. The standalone CPU quick start below takes a 2:1 panorama directly.
 
+[**Explore Seattle in the browser**](https://jpluethe-snapdragon-x2-local-3d.static.hf.space/seattle/index.html) · [Reviewed downloads](docs/seattle-results.md)
+
 [Seattle, Day 28](docs/seattle-day-28.md) documents a seven-scene experiment with 42 reconstruction views and a target of two million initial splats per scene.
 
 [![Pike Place Market at blue hour, an AI-generated panorama](docs/pike-place.jpg)](docs/seattle-day-28.md#pike-place-market)

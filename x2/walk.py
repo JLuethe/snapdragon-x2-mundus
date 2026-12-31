@@ -135,6 +135,15 @@ def main(path, out):
             m = np.eye(4)
             m[:3, 3] = pos
             views.append(SimpleNamespace(c2w=m))
+    path_detail = os.environ.get("X2_PATH_DETAIL") == "1"
+    if path_detail:
+        # The endpoints alone miss occlusions opened halfway through a move.
+        # Keep these helper cameras out of the viewer's waypoint list.
+        for stop in stops:
+            m = np.eye(4)
+            m[:3, 3] = np.asarray(stop) * 0.5
+            views.append(SimpleNamespace(c2w=m))
+        shell.CELL_BUDGET = 4800000
     print("Rendering", 6 * len(views), "views, near range", distance)
     filled, extra = shell.disocclusion_shell(s, views)
     print("Added", extra, "in", time.monotonic() - start)
@@ -142,11 +151,6 @@ def main(path, out):
         raise ValueError("no hidden backing generated")
     out.mkdir(parents=True, exist_ok=True)
     (out / "waypoints.json").write_text(json.dumps(stops, allow_nan=False))
-    (out / "surfaces.json").write_text(
-        json.dumps(dict(visible=len(s["means"]), backing=extra))
-    )
-    export(filled, out)
-    preview(out)
     after = world(filled, 0)
     if os.environ.get("X2_DETAIL") == "1":
         from mundus.dev.train.sweep_path import cube_poses
@@ -163,7 +167,63 @@ def main(path, out):
         def coverage(scene):
             return torch.stack([render(scene, pose, K)[2] for pose in poses])
 
-        a0, a1 = coverage(before), coverage(after)
+        a0 = coverage(before)
+        repaired = 0
+        if path_detail and stops:
+            from gaps import append_backing, candidates
+
+            original = torch.load(
+                path.with_name("depth.pt"), map_location="cpu", weights_only=True
+            )
+            parts = []
+            alpha = []
+            for pose in poses:
+                rgb, z, a = render(after, pose, K)
+                alpha.append(a)
+                part = candidates(rgb, z, a, pose, K, original)
+                if part is not None:
+                    parts.append(part)
+            a1 = torch.stack(alpha)
+            proposal, count = append_backing(filled, parts)
+            if count:
+                candidate = world(proposal, 0)
+                a2 = coverage(candidate)
+                if (a2 < 0.5).sum() < (a1 < 0.5).sum() and not (
+                    (a1 >= 0.5) & (a2 < 0.5)
+                ).any():
+                    after, filled, repaired, a1 = candidate, proposal, count, a2
+                    extra += count
+                del candidate, proposal
+        else:
+            a1 = coverage(after)
+
+        def stats(a, b):
+            return dict(
+                pixels=a.numel(),
+                before=int((a < 0.5).sum()),
+                after=int((b < 0.5).sum()),
+                new_holes=int(((a >= 0.5) & (b < 0.5)).sum()),
+            )
+
+        report = dict(
+            face_resolution=256,
+            repaired_splats=repaired,
+            backing_cell_budget=shell.CELL_BUDGET,
+            shell_positions=len(views),
+            destinations=stats(a0, a1),
+        )
+        if path_detail and stops:
+            # Test at positions that the shell builder never saw.
+            samples = [
+                pose for stop in stops for pose in cube_poses(torch.tensor(stop) * 0.75)
+            ]
+
+            def holes(scene):
+                return torch.stack([render(scene, pose, K)[2] for pose in samples])
+
+            report["held_out"] = stats(holes(before), holes(after))
+        (out / "coverage.json").write_text(json.dumps(report, indent=2))
+
         print(
             "Translated views",
             len(poses),
@@ -173,6 +233,10 @@ def main(path, out):
             "of",
             a0.numel(),
         )
+    (out / "surfaces.json").write_text(
+        json.dumps(dict(visible=len(s["means"]), backing=extra))
+    )
+    export(filled, out)
     shell.FACE_RES = 384
     h = shell.FACE_RES / 2
     K = torch.tensor([[h, 0, h], [0, h, h], [0, 0, 1]])
@@ -185,6 +249,8 @@ def main(path, out):
             Image.fromarray((rgb.clamp(0, 1) * 255).byte().numpy()).save(
                 out / f"{name}-{shift}.png"
             )
+
+    preview(out)
 
 
 if __name__ == "__main__":

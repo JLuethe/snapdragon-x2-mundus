@@ -43,3 +43,9 @@ The complete seed-7 workflow on Snapdragon X2 took 1 h 40 min 40 s including the
 The courtyard has 750,000 initial Gaussians plus 445,180 backing Gaussians. A second camera was placed 2.34 m away in estimated scene units. Six faces at that position already had no pixels below half opacity before backing. On a separate Braunschweig test the same count fell from 2,211 to 871 of 393,216 pixels.
 
 Coverage measures holes, not the accuracy of unseen geometry. This is a partial Mundus Dev port. The forward-only CPU renderer uses the disocclusion shell to place dim copies behind edges. Learned hidden-view filling, Difix refinement and differentiable Fornax optimization remain unavailable. Long moves can reveal missing or stretched surfaces.
+
+## Extra occlusion coverage
+
+For a fresh detailed run, set `X2_PATH_DETAIL=1` with `--detail` and one or more requested moves. The shell uses a 4.8 million cell budget and samples halfway to each planned stop. A CPU pass applies the Mundus hole mask to translated faces. It adds small background splats only when opposite neighbors have compatible depths and the candidate lies behind valid source geometry. The pass keeps them only if coverage improves without opening a new low-opacity pixel at those destinations. `walk/coverage.json` records before and after counts at destinations and at separate three-quarter positions.
+
+This is an approximate depth-based fill. It cannot infer an unseen object's true appearance. FLUX Fill, Difix and differentiable Fornax training remain outside this CPU path. Use a fresh output folder when changing path detail. See the [Seattle tour and publisher](seattle/README.md).

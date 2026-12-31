@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(realpath "$1")
+end=${2:?pass the Unix cutoff time}
+[[ -e "$root/reviewed.json" && "$end" =~ ^[0-9]+$ ]]
+seconds=$(( end - $(date +%s) ))
+(( seconds > 0 ))
+exec systemd-run --user --collect --unit=seattle-releases \
+    --working-directory="$here" -p RuntimeMaxSec="$seconds" -p Nice=15 \
+    -p MemoryMax=2G -p CPUQuota=70% -p Restart=on-failure -p RestartSec=120 \
+    /usr/bin/taskset -c 0 "$here/../../.venv/bin/python" -u "$here/watch.py" "$root" --until "$end"
