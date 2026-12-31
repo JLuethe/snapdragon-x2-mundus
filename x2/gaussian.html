@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panorama walk HD · Snapdragon X2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101319;color:#f9faf6;font:14px system-ui}canvas{width:100%;height:100dvh;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+footer{position:absolute;left:4%;right:4%;bottom:4%;display:flex;align-items:center;gap:14px;pointer-events:none}
+section,button{background:#121b20ed;border:1px solid #ffffff32;border-radius:12px;box-shadow:0 3px 20px #0002;padding:12px 16px}section{line-height:1.55}
+b{color:#98f3cc;letter-spacing:.07em}button{pointer-events:auto;cursor:pointer;color:inherit;font:inherit}button:hover{background:#213038}a{color:#bff;pointer-events:auto}
+</style>
+<canvas></canvas><footer><section><b>X2 &nbsp; / &nbsp; WALK</b> &nbsp; <span>Preparing scene…</span><br>Drag to look · WASD to walk · Q/E to change height</section><button>Reset</button></footer>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'), statusLine=document.querySelector('span');
+function fail(s){statusLine.innerHTML='WebGL unavailable · <a href="preview.html">Point preview</a>';throw Error(s)}
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false})||fail('WebGL2');
+const vs=`#version 300 es
+precision highp float;
+uniform highp sampler2D scene;
+uniform mat3 view;
+uniform vec3 eye;
+uniform vec2 size;
+uniform float focal;
+in uint id;
+out vec2 local;
+flat out vec4 color;
+flat out int visibleSurface;
+out vec3 sourceRay;
+void main(){
+  ivec2 p=ivec2(int(id%512u)*4,int(id/512u));
+  vec4 c=texelFetch(scene,p,0);
+  vec3 t=view*(c.xyz-eye);
+  gl_Position=vec4(2.,2.,2.,1.);
+  if(t.z<.025)return;
+  vec2 uv=t.xy/t.z;
+  if(any(greaterThan(abs(uv),size/focal)))return;
+  vec4 a=texelFetch(scene,p+ivec2(1,0),0);
+  vec4 b=texelFetch(scene,p+ivec2(2,0),0);
+  vec4 d=texelFetch(scene,p+ivec2(3,0),0);
+  visibleSurface=id<VISIBLE_COUNTu?1:0;
+  color=vec4(a.w,b.w,d.w,c.w);
+  mat3 axes=view*mat3(a.xyz,b.xyz,d.xyz);
+  vec3 jx=vec3(1.,0.,-uv.x)*axes*(focal/t.z);
+  vec3 jy=vec3(0.,1.,-uv.y)*axes*(focal/t.z);
+  float A=dot(jx,jx)+.3,B=dot(jx,jy),C=dot(jy,jy)+.3;
+  float l=sqrt(A);
+  mat2 L=mat2(l,B/l,0.,sqrt(max(.001,C-B*B/A)));
+  local=vec2((gl_VertexID&1)==0?-3.:3.,(gl_VertexID&2)==0?-3.:3.);
+  // Intersect the screen ray with the splat's camera-depth plane.
+  sourceRay=c.xyz+transpose(view)*vec3((L*local)*(t.z/focal),0.);
+  gl_Position=vec4((uv*focal+L*local)*vec2(2.,-2.)/size,0.,1.);
+}`;
+const fs=`#version 300 es
+precision highp float;
+in vec2 local;
+flat in vec4 color;
+flat in int visibleSurface;
+in vec3 sourceRay;
+uniform sampler2D panorama;
+uniform bool detail;
+out vec4 frag;
+void main(){
+ float r=dot(local,local);
+ if(r>9.)discard;
+ float a=min(.999,color.a*exp(-.5*r));
+ vec3 rgb=color.rgb;
+ if(detail && visibleSurface==1){
+   vec3 dir=normalize(sourceRay);
+   vec2 st=vec2(.5+atan(dir.x,dir.z)/6.28318530718,acos(clamp(-dir.y,-1.,1.))/3.14159265359);
+   vec3 photo=texture(panorama,st).rgb;
+   rgb=mix(rgb,photo,smoothstep(.10,.55,color.a));
+ }
+ frag=vec4(rgb*a,a);
+}`;
+const program=gl.createProgram();
+for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+ const sh=gl.createShader(type); gl.shaderSource(sh,source); gl.compileShader(sh);
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))fail(gl.getShaderInfoLog(sh));
+ gl.attachShader(program,sh);
+}
+gl.linkProgram(program); if(!gl.getProgramParameter(program,gl.LINK_STATUS))fail(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const count=SPLAT_COUNT,near=NEAR_RANGE,rows=Math.ceil(count/512), data=new Float32Array(rows*512*16);
+if(rows>gl.getParameter(gl.MAX_TEXTURE_SIZE))fail('Scene too large');
+const raw=atob('SPLAT_DATA'), bytes=new Uint8Array(data.buffer);
+for(let i=0;i<raw.length;++i)bytes[i]=raw.charCodeAt(i);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,2048,rows,0,gl.RGBA,gl.FLOAT,data);
+for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.NEAREST);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());let attr=gl.getAttribLocation(program,'id');
+gl.enableVertexAttribArray(attr);gl.vertexAttribIPointer(attr,1,gl.UNSIGNED_INT,0,0);gl.vertexAttribDivisor(attr,1);
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+const loc=n=>gl.getUniformLocation(program,n),bins=new Uint32Array(65536),order=new Uint32Array(count),key=new Uint16Array(count);
+gl.activeTexture(gl.TEXTURE1);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.uniform1i(loc('panorama'),1);
+const source='PANORAMA_URL';
+if(source){
+ const img=new Image();
+ img.onload=()=>{
+   if(img.width>gl.getParameter(gl.MAX_TEXTURE_SIZE))return;
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+   const toggle=document.createElement('button');
+   let enabled=true;
+   function apply(){
+     gl.uniform1i(loc('detail'),Number(enabled));
+     toggle.textContent=enabled?'Texture on':'Texture off';
+     request();
+   }
+   toggle.onclick=()=>{enabled=!enabled;apply()};
+   document.querySelector('footer').append(toggle);
+   apply();
+ };
+ img.src=source;
+}
+const stops=WAYPOINTS;
+let origin=[0,0,0];
+if(stops.length){
+ const jump=document.createElement('button');
+ let index=0;
+ jump.textContent='Next viewpoint';
+ jump.onclick=()=>{
+   origin=stops[index];
+   eye=origin.slice();
+   index=(index+1)%stops.length;
+   keys.clear();
+   request();
+ };
+ document.querySelector('footer').append(jump);
+}
+let yaw=0,pitch=0,eye=[0,0,0],pending=false,previous=0,keys=new Set();
+function draw(time){
+ pending=false;
+ const dt=Math.min(.06,(time-previous)/1000); previous=time;
+ const s=Math.sin(yaw),c=Math.cos(yaw),u=Math.cos(pitch),t=Math.sin(pitch);
+ const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
+ const step=near*.25*dt;
+ const dx=axis('d','a'),dz=axis('w','s');
+ eye[0]+=(dx*c+dz*s)*step;eye[2]+=(dz*c-dx*s)*step;eye[1]+=axis('q','e')*step;
+ const offset=eye.map((v,i)=>v-origin[i]),radius=Math.hypot(...offset);
+ if(radius>near*.6)eye=offset.map((v,i)=>origin[i]+v*near*.6/radius);
+ const forward=[s*u,t,c*u],base=forward.reduce((a,v,i)=>a+v*eye[i],0);
+ bins.fill(0);
+ for(let i=0,j=0;i<count;i++,j+=16){
+  const z=data[j]*forward[0]+data[j+1]*t+data[j+2]*forward[2]-base;
+  const k=z<.025?0:1+Math.min(65534,Math.floor(65534*z/(z+near*3)));
+  bins[k]++;key[i]=k;
+ }
+ let n=0;
+ for(let i=65535;i>0;i--){const m=bins[i];bins[i]=n;n+=m}
+ for(let i=0;i<count;i++)if(key[i])order[bins[key[i]]++]=i;
+ gl.bufferData(gl.ARRAY_BUFFER,order.subarray(0,n),gl.DYNAMIC_DRAW);
+ gl.uniform3fv(loc('eye'),eye);gl.uniformMatrix3fv(loc('view'),false,[c,-s*t,s*u,0,u,t,-s,-c*t,c*u]);
+ gl.uniform2f(loc('size'),canvas.width,canvas.height);gl.uniform1f(loc('focal'),.48*Math.max(canvas.width,canvas.height));
+ gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
+ if(gl.getError()!==gl.NO_ERROR)fail('GPU draw failed');
+ statusLine.textContent=count.toLocaleString()+' Gaussian splats';
+ if(keys.size)request();
+}
+function request(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+onresize=()=>{const k=Math.min(devicePixelRatio,2560/innerWidth,1600/innerHeight);canvas.width=innerWidth*k;canvas.height=innerHeight*k;gl.viewport(0,0,canvas.width,canvas.height);request()};
+onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey&&'wasdqe'.includes(e.key.toLowerCase())){keys.add(e.key.toLowerCase());request()}};
+onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear();
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.004;pitch=Math.max(-1.54,Math.min(1.54,pitch-e.movementY*.004));request()}};
+document.querySelector('button').onclick=()=>{keys.clear();origin=[0,0,0];eye=origin.slice();yaw=pitch=0;request()};
+onresize(); draw(0);
+</script></html>

@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+exec ./world 'A quiet cobblestone courtyard in a small Tuscan town, a stone fountain in the center, ochre stucco buildings and shuttered windows on all sides, potted olive trees, warm early morning sunlight, realistic photograph' --iris hybrid --device hybrid --width 1920 --tokens 1200 --budget 750000 --refine 3 --moves 1 --detail --out ../output/tuscany-x2

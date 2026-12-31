@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Read live or completed world logs. No model imports."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import time
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("folder", type=Path, nargs="?", default=Path("tuscany"))
+a = p.parse_args()
+if not (a.folder / "request.json").exists():
+    p.error("No request in this folder")
+request = json.loads((a.folder / "request.json").read_text())
+for stage in ("iris", "reconstruct", "backing", "viewer"):
+    log = a.folder / f"{stage}.log"
+    if not log.exists():
+        continue
+    s = log.read_text(errors="replace")
+    attempts = re.split(r"(?=^Loaded s )", s, flags=re.M)
+    if stage == "iris":
+        checkpoints = sorted((a.folder / "steps").glob("step-*.pt"))
+        print("Saved denoising steps", len(checkpoints), "of 8")
+        all_rss = re.findall(r"peak GiB ([\d.]+)", s)
+        if all_rss:
+            print(
+                "Highest reported Iris RSS across attempts",
+                max(map(float, all_rss)),
+                "GiB",
+            )
+        s = attempts[-1]
+        blocks = re.findall(
+            r"^block (\d+) ([\d.]+) s", s.rsplit(" start ", 1)[-1], re.M
+        )
+        rss = re.findall(r"peak GiB ([\d.]+)", s)
+        steps = re.findall(r"^step (\d+) start", s, re.M)
+        if steps and blocks:
+            print(f"Iris step {steps[-1]}/8, last reported block {blocks[-1][0]}/32")
+            print(
+                "Current attempt peak RSS through last report",
+                max(map(float, rss)),
+                "GiB",
+            )
+        for line in s.splitlines():
+            if line.startswith(("saved ", "VAE begin", "Resuming ")) or re.match(
+                r"step \d+ done", line
+            ):
+                print(line)
+    peaks = re.findall(r"(?:max|peak C) ([\d.]+) pauses", s)
+    if peaks:
+        print(stage, "sampled peak", max(map(float, peaks)), "°C")
+    if s.strip():
+        print(
+            s.strip().splitlines()[-1],
+            f"({int(time.time() - log.stat().st_mtime)}s ago)",
+        )
+target = a.folder / ("fast" if request["fast_only"] else "walk")
+if (target / "explore.html").is_file():
+    print("Viewer", (target / "explore.html").resolve())

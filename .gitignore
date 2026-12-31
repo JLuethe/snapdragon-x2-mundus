@@ -14,3 +14,9 @@ smoke/
 
 *.ply
 **/preview.html
+
+*.so
+*.part
+output/
+**/explore.html
+x2/tuscany-x2/

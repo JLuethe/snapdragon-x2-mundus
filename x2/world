@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Text to local 3D scene, or continue from an existing 2:1 panorama."""
+
+import argparse
+import json
+import os
+import subprocess
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+
+
+def run(name, *cmd):
+    print(name, flush=True)
+    with (out / (name + ".log")).open("a") as log:
+        proc = subprocess.Popen(
+            list(map(str, cmd)),
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        try:
+            for line in proc.stdout:
+                print(line, end="", flush=True)
+                log.write(line)
+                log.flush()
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+            result = proc.wait()
+        if result:
+            raise SystemExit(f"{name} stopped with code {result}. See {log.name}")
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("prompt", nargs="?")
+parser.add_argument("--image", type=Path)
+parser.add_argument("--out", type=Path, required=True)
+parser.add_argument(
+    "--iris", choices=["cpu", "hybrid"], default="cpu", help="Prompt generation backend"
+)
+parser.add_argument(
+    "--detail",
+    action="store_true",
+    help="Larger backing grid and higher resolution views",
+)
+parser.add_argument(
+    "--device", choices=["cpu", "HTP0", "Vulkan0", "hybrid"], default="HTP0"
+)
+parser.add_argument(
+    "--refine",
+    type=int,
+    choices=range(4),
+    default=0,
+    help="CPU sparse depth passes per view",
+)
+parser.add_argument(
+    "--moves",
+    type=int,
+    choices=range(5),
+    default=0,
+    help="Dev planner steps for shell camera placement",
+)
+parser.add_argument(
+    "--htp-mlp",
+    action="store_true",
+    help="Group both Hexagon MLP projections with tanh GELU",
+)
+parser.add_argument("--seed", type=int, default=7)
+parser.add_argument("--budget", type=int, default=250000)
+parser.add_argument("--views", type=int, choices=[12, 42], default=12)
+parser.add_argument("--tokens", type=int, choices=[576, 1200], default=576)
+parser.add_argument("--width", type=int, choices=[1024, 1280, 1600, 1920], default=1024)
+parser.add_argument("--fast-only", action="store_true")
+a = parser.parse_args()
+if bool(a.prompt) == bool(a.image):
+    parser.error("Supply a prompt or --image")
+if a.image and not a.image.is_file():
+    parser.error("Image missing")
+if not 24 <= a.budget <= 2000000:
+    parser.error("Invalid splat count")
+out = a.out.resolve()
+out.mkdir(parents=True, exist_ok=True)
+request = out / "request.json"
+settings = dict(
+    vars(a), out=str(out), image=str(a.image.resolve()) if a.image else None
+)
+if a.iris == "cpu":
+    settings.pop("iris")
+elif a.image:
+    parser.error("--iris applies only to prompts")
+if not a.detail:
+    settings.pop("detail")
+elif a.fast_only:
+    parser.error("--detail requires the backing stage")
+os.environ["X2_DETAIL"] = "1" if a.detail else "0"
+if not a.htp_mlp:
+    settings.pop("htp_mlp")
+if a.htp_mlp and a.device != "HTP0":
+    parser.error("--htp-mlp requires --device HTP0")
+os.environ["X2_GEGLU"] = "1" if a.htp_mlp else "0"
+if not a.refine:
+    settings.pop("refine")
+if not a.moves:
+    settings.pop("moves")
+if a.fast_only and a.moves:
+    parser.error("Remove --fast-only to plan a walk")
+os.environ["X2_REFINE"] = str(a.refine)
+os.environ["X2_MOVES"] = str(a.moves)
+if request.exists():
+    if json.loads(request.read_text()) != settings:
+        parser.error("Use a fresh output folder for different settings")
+elif any(out.iterdir()):
+    parser.error("Choose an empty output folder")
+if not request.exists():
+    staged = request.with_suffix(".part")
+    staged.write_text(json.dumps(settings, indent=2))
+    staged.replace(request)
+image = a.image.resolve() if a.image else out / "panorama.png"
+if not image.is_file():
+    run(
+        "iris",
+        root.parents[1] / "snapdragon-x2-iris-360/x2/panorama",
+        a.prompt,
+        "--backend",
+        a.iris,
+        "--seed",
+        a.seed,
+        "--out",
+        image,
+    )
+fast = out / "fast"
+if not (fast / "preview.html").exists():
+    run(
+        "reconstruct",
+        "./run",
+        "group_scene.py",
+        a.device,
+        image,
+        "--out",
+        fast,
+        "--budget",
+        a.budget,
+        "--views",
+        a.views,
+        "--tokens",
+        a.tokens,
+        "--width",
+        a.width,
+    )
+target = fast
+if not a.fast_only:
+    target = out / "walk"
+    if not (target / "preview.html").exists():
+        run("backing", "./run", "walk.py", fast / "world.ply", target)
+if not (target / "explore.html").exists():
+    run("viewer", "./run", "make_viewer.py", target)
+print(target / "explore.html")
+print(target / "world.ply", target / "preview.html", sep="\n")

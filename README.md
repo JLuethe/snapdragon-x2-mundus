@@ -2,9 +2,13 @@
 
 **License** — [MIT](LICENSE) covers independent contributions only. [Third-party terms](THIRD_PARTY_NOTICES.md) apply to upstream components, modifications and model weights.
 
-Turn a 360° panorama into a Gaussian splat PLY file on ARM64 Linux using the CPU. This independent experiment runs the reconstruction stage of [Mundus Dev Fast](https://github.com/speridlabs/mundus-dev) on an ASUS Zenbook A16. It also creates a self-contained HTML preview.
+Generate a local Gaussian scene from a panorama or a prompt on ARM64 Linux. The [hybrid X2 pipeline](x2/README.md) uses the companion Iris-360 project for prompt generation. The standalone CPU quick start below takes a 2:1 panorama directly.
 
-Start with a full spherical, equirectangular image whose width is twice its height. The original Mundus pipeline can use [Iris-360](https://github.com/speridlabs/iris-360) to generate that image from text or photos. This port skips generation and takes the panorama directly. It does not fill in surfaces hidden from the camera.
+![AI-generated courtyard in the local Gaussian viewer](docs/courtyard.jpg)
+
+The hybrid pipeline produced **1,195,180 Gaussian splats** from a text prompt in **1 hour 40 minutes 40 seconds** on an ASUS Zenbook A16. This includes 94 minutes 38 seconds for the panorama. The viewer supports local camera motion and a planned second viewpoint. The Dev disocclusion shell adds backing behind edges. Learned reconstruction of unseen objects remains unavailable.
+
+See [X2 setup and commands](x2/README.md) for the hardware requirements, measurements and limitations.
 
 ## Quick start
 
@@ -49,4 +53,4 @@ The CPU path uses FP32, a batch size of one and zero sparse refinement steps to 
 
 The Orb patch enables CPU loading and disables the sparse refiner on CPU. It is distributed under the [Orb terms](licenses/Orb.md). The MoGe patch defers the sparse module import until refinement is enabled. See [Microsoft's notices](licenses/MoGe.txt).
 
-The setup script downloads [Mundus](licenses/Mundus.md), [Iris-360](https://github.com/speridlabs/iris-360/blob/a0d02bbb7db24f8a5fbde17e1109d93e66c2e85e/LICENSE.md) for its logging module, and [the MoGe-3 checkpoint and its terms](https://huggingface.co/speridlabs/mundus-dev/tree/main/moge-3-vitl). Model weights and sample images are excluded from this repository.
+The setup script downloads [Mundus](licenses/Mundus.md), [Iris-360](https://github.com/speridlabs/iris-360/blob/a0d02bbb7db24f8a5fbde17e1109d93e66c2e85e/LICENSE.md) for its logging module, and [the MoGe-3 checkpoint and its terms](https://huggingface.co/speridlabs/mundus-dev/tree/main/moge-3-vitl). Model weights and upstream sample images are excluded. The README preview shows a locally generated scene.

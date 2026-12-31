@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+exec ../../snapdragon-x2-iris-360/x2/run --mundus "$@"
