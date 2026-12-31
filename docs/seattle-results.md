@@ -6,4 +6,4 @@
 AI-generated research examples. Each location loads separately. The figures are static and hidden surfaces are approximate. [Asset terms and credits](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d#scene-assets) apply.
 
 - [Pike Place Market](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d/tree/main/seattle/01-pike-place) · 2,385,238 splats
-- [Fish Market](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d/tree/main/seattle/02-fish-market) · Panorama only
+- [Fish Market](https://huggingface.co/datasets/Jpluethe/snapdragon-x2-local-3d/tree/main/seattle/02-fish-market) · 3,906,888 splats
